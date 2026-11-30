@@ -1,10 +1,8 @@
-import styled from "styled-components";
-import { useState } from "react";
-
 import { formatCurrency } from "../../utils/helpers";
-import { HiPencil, HiSquare2Stack, HiTrash } from "react-icons/hi2";
 import { deleteCabin } from "../../services/apiCabins";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import styled from "styled-components";
 
 const TableRow = styled.div`
   display: grid;
@@ -65,9 +63,10 @@ function CabinRow({ cabin }) {
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: ["cabins"],
-        })
+        });
+        toast.success("Cabin successfully deleted.");
       },
-      onError: (err) => alert(err.message)
+      onError: (err) => toast.error(err.message),
     })
     
 
