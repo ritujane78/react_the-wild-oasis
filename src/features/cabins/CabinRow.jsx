@@ -3,6 +3,8 @@ import { deleteCabin } from "../../services/apiCabins";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import styled from "styled-components";
+import { useState } from "react";
+import CreateCabinForm from "./CreateCabinForm";
 
 const TableRow = styled.div`
   display: grid;
@@ -44,6 +46,7 @@ const Discount = styled.div`
 `;
 
 function CabinRow({ cabin }) {  
+  const [showForm, setShowForm] = useState(false);
   
 
   const {
@@ -84,8 +87,12 @@ function CabinRow({ cabin }) {
         ) : (
           <span>&mdash;</span>
         )}
-        <button onClick={() => mutate(cabinId)} disabled={isDeleting}>Delete</button>
+        <div>  
+          <button onClick={() => setShowForm(form => !form)}>Edit</button>
+          <button onClick={() => mutate(cabinId)} disabled={isDeleting}>Delete</button>
+        </div>
       </TableRow>
+      {showForm && <CreateCabinForm cabinToEdit={cabin} />}
     </>
   );
 }

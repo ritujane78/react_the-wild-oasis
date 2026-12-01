@@ -9,35 +9,45 @@ export const getCabins = async () => {
   }
   return cabins;
 };
-export const createCabin = async (newCabin) => {
-  const imageName = `${Math.random()}-${newCabin.image.name}`.replaceAll(
-    "/",
-    "",
-  );
-  const imagePath = `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
+export const createEditCabin = async (newCabin, id) => {
+  const hasImagePath = newCabin.image?.startsWith?.(supabaseUrl);
 
-  const { data, error } = await supabase
-    .from("cabins")
-    .insert([{ ...newCabin, image: imagePath }])
-    .select();
+  let imagePath = newCabin.image;
 
-  console.log(data);
+  if (!hasImagePath) {
+    const imageName = `${Math.random()}-${newCabin.image.name}`.replaceAll(
+      "/",
+      "",
+    );
+
+    imagePath = `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
+
+    const { error: storageError } = await supabase.storage
+      .from("cabin-images")
+      .upload(imageName, newCabin.image);
+
+    if (storageError) {
+      console.error(storageError);
+      throw new Error("Cabin image could not be uploaded");
+    }
+  }
+
+  let query = supabase.from("cabins");
+
+  if (!id) {
+    query = query.insert([{ ...newCabin, image: imagePath }]);
+  } else {
+    query = query.update({ ...newCabin, image: imagePath }).eq("id", id);
+  }
+
+  const { data, error } = await query.select();
 
   if (error) {
     console.error(error);
-    throw new Error("Cabin could not be created");
+    throw new Error(`Cabin could not be ${id ? "updated" : "created"}`);
   }
-  const { error: storageError } = await supabase.storage
-    .from("cabin-images")
-    .upload(imageName, newCabin.image);
 
-  if (storageError) {
-    await supabase.from("cabins").delete().eq("id", data.id);
-    console.error(storageError);
-    throw new Error(
-      "Cabin image could not be uploaded and the cabin was not created",
-    );
-  } 
+  return data;
 };
 
 export const deleteCabin = async (id) => {
