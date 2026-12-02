@@ -1,10 +1,8 @@
 import { formatCurrency } from "../../utils/helpers";
-import { deleteCabin } from "../../services/apiCabins";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
 import styled from "styled-components";
 import { useState } from "react";
 import CreateCabinForm from "./CreateCabinForm";
+import useDeleteCabin from "./useDeleteCabin";
 
 const TableRow = styled.div`
   display: grid;
@@ -59,22 +57,7 @@ function CabinRow({ cabin }) {
     description,
   } = cabin;
 
-  const queryClient = useQueryClient();
-
-  const {isLoading: isDeleting, mutate }= useMutation({
-      mutationFn: deleteCabin,
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["cabins"],
-        });
-        toast.success("Cabin successfully deleted.");
-      },
-      onError: (err) => toast.error(err.message),
-    })
-    
-
-  
-
+  const {isDeleting, deleteCabin} = useDeleteCabin();
   return (
     <>
       <TableRow role="row">
@@ -89,7 +72,7 @@ function CabinRow({ cabin }) {
         )}
         <div>  
           <button onClick={() => setShowForm(form => !form)}>Edit</button>
-          <button onClick={() => mutate(cabinId)} disabled={isDeleting}>Delete</button>
+          <button onClick={() => deleteCabin(cabinId)} disabled={isDeleting}>Delete</button>
         </div>
       </TableRow>
       {showForm && <CreateCabinForm cabinToEdit={cabin} />}

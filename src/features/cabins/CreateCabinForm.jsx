@@ -1,6 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "react-hot-toast";
-
 import Input from "../../ui/Input";
 import Form from "../../ui/Form";
 import Button from "../../ui/Button";
@@ -9,37 +6,19 @@ import Textarea from "../../ui/Textarea";
 import FormRow from "../../ui/FormRow";
 
 import { useForm } from "react-hook-form";
-import { createEditCabin } from "../../services/apiCabins";
+import useCreateCabin from "./useCreateCabin";
+import useUpdateCabin from "./useUpdateCabin";
 
-function CreateCabinForm({cabinToEdit = {} }) {
-
-  const {id: editId, ...editValues} = cabinToEdit ;
+function CreateCabinForm({ cabinToEdit = {} }) {
+  const { id: editId, ...editValues } = cabinToEdit;
   const isEdit = Boolean(editId);
   const { register, handleSubmit, reset, getValues, formState } = useForm({
-    defaultValues: isEdit? editValues : {}
-});
+    defaultValues: isEdit ? editValues : {},
+  });
   const { errors } = formState;
 
-  const queryClient = useQueryClient();
-
-  const { mutate: createCabin, isLoading: isCreating } = useMutation({
-      mutationFn: (newCabin) => createEditCabin(newCabin, undefined),
-    onSuccess: () => {
-      toast.success("New cabin successfully created");
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      reset();
-    },
-    onError: (err) => toast.error(err.message),
-  });
-  const { mutate: updateCabin, isLoading: isEditing } = useMutation({
-    mutationFn: ({newCabin, id}) => createEditCabin(newCabin, id),
-    onSuccess: () => {
-      toast.success("Cabin successfully updated");
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      reset();
-    },
-    onError: (err) => toast.error(err.message),
-  });
+  const { createCabin, isCreating } = useCreateCabin();
+  const { updateCabin, isEditing } = useUpdateCabin();
   const isWorking = isCreating || isEditing;
 
   function onSubmit(data) {
@@ -49,14 +28,24 @@ function CreateCabinForm({cabinToEdit = {} }) {
         : data.image?.[0] || cabinToEdit.image;
 
     if (isEdit) {
-      updateCabin({ newCabin: { ...data, image }, id: editId });
+      updateCabin(
+        { newCabin: { ...data, image }, id: editId },
+        {
+          onSuccess: () => reset(),
+        },
+      );
     } else {
-      createCabin({ ...data, image });
+      createCabin(
+        { ...data, image },
+        {
+          onSuccess: () => reset(),
+        },
+      );
     }
   }
 
   function onError(errors) {
-    // console.log(errors);
+    console.log(errors);
   }
 
   return (
@@ -141,20 +130,20 @@ function CreateCabinForm({cabinToEdit = {} }) {
             required: isEdit ? false : "This field is required",
           })}
         />
-</FormRow>
+      </FormRow>
 
-        {isEdit && (
-          <p>
-            Current image: {cabinToEdit.image.split("/").pop().split("?")[0]}
-          </p>
-        )}
+      {isEdit && (
+        <p>Current image: {cabinToEdit.image.split("/").pop().split("?")[0]}</p>
+      )}
 
       <FormRow>
         {/* type is an HTML attribute! */}
         <Button variation="secondary" type="reset">
           Cancel
         </Button>
-        <Button disabled={isWorking}>{isEdit ? "Edit cabin" : "Add cabin"}</Button>
+        <Button disabled={isWorking}>
+          {isEdit ? "Edit cabin" : "Add cabin"}
+        </Button>
       </FormRow>
     </Form>
   );

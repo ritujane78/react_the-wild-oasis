@@ -50,7 +50,7 @@ export const createEditCabin = async (newCabin, id) => {
   return data;
 };
 
-export const deleteCabin = async (id) => {
+export const deleteCabinApi = async (id) => {
   const { error } = await supabase.from("cabins").delete().eq("id", id);
   if (error) {
     console.error(error);
