@@ -1,6 +1,7 @@
 import { cloneElement, createContext, useContext, useEffect, useRef, useState } from "react";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
+import { useOutsideClick } from "../hooks/useOutsideClick";
 
 const StyledModal = styled.div`
   position: fixed;
@@ -74,19 +75,9 @@ const Open = ({ children, opens }) => {
 
 const Window = ({ children, name }) => {
   const {openModal, close} = useContext(ModalContext);
-  const ref = useRef();
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if ( ref.current && !ref.current.contains(e.target)){
-        close();
-      }
-    }
-    document.addEventListener('click', handleClickOutside, true);
 
-    return () => {
-      document.removeEventListener('click', handleClickOutside, true);
-    }
-  },[ref, close]);
+  const ref = useOutsideClick({ callback: close });
+
   if (name !== openModal) return null;
   return (
     <Overlay>
