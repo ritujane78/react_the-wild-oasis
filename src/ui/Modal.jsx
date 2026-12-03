@@ -1,3 +1,4 @@
+import { cloneElement, createContext, useContext, useEffect, useRef, useState } from "react";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
 
@@ -50,18 +51,71 @@ const Button = styled.button`
   }
 `;
 
-function Modal({ children, onClose }) {
+const ModalContext = createContext();
+
+function Modal({ children }) {
+  const [openModal, setOpenModal] = useState('');
+  const close = () => setOpenModal('');
+  const open = (name) => setOpenModal(name);
+
+  return (
+    <ModalContext.Provider value={{ openModal, open, close }}>
+      {children}
+    </ModalContext.Provider>
+  );
+}
+
+const Open = ({ children, opens }) => {
+  const { open } = useContext(ModalContext);
+  return (
+    cloneElement(children, { onClick: () => open(opens) })
+  );
+}
+
+const Window = ({ children, name }) => {
+  const {openModal, close} = useContext(ModalContext);
+  const ref = useRef();
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if ( ref.current && !ref.current.contains(e.target)){
+        close();
+      }
+    }
+    document.addEventListener('click', handleClickOutside, true);
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside, true);
+    }
+  },[ref, close]);
+  if (name !== openModal) return null;
   return (
     <Overlay>
-      <StyledModal>
-        {" "}
-        <Button onClick={onClose}>
+      <StyledModal ref={ref}>
+        <Button onClick={close}>
           <HiXMark />
         </Button>
-        <div>{children}</div>
+        <div>{cloneElement(children, { onCloseModal: close }) }</div>
       </StyledModal>
     </Overlay>
   );
 }
 
+Modal.Open = Open;
+Modal.Window = Window;
+
 export default Modal;
+
+// function Modal({ children, onClose }) {
+//   return (
+//     <Overlay>
+//       <StyledModal>
+//         {" "}
+//         <Button onClick={onClose}>
+//           <HiXMark />
+//         </Button>
+//         <div>{children}</div>
+//       </StyledModal>
+//     </Overlay>
+//   );
+// }
+
