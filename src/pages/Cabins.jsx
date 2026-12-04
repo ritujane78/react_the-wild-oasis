@@ -10,6 +10,7 @@ function Cabins() {
     <Row type="horizontal">
       <Heading as="h1">All cabins</Heading>
       <CabinTableOperations />
+      
     </Row>
     <Row>
       <CabinTable />

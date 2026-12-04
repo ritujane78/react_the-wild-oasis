@@ -16,6 +16,11 @@ function CabinTable() {
   if(filterValue === 'all') filteredCabins = cabins;
   if(filterValue === 'no-discount') filteredCabins = cabins.filter(cabin => cabin.discount === 0);
   if(filterValue === 'with-discount') filteredCabins = cabins.filter(cabin => cabin.discount > 0);
+
+  const sortBy = searchParams.get("sortBy") || "startFate-asc"
+  const [field, direction] = sortBy.split("-");
+  const modifier = direction === "asc"? 1 : -1;
+  filteredCabins = filteredCabins.sort((a,b) => (modifier) * (a[field] - b[field]));
   return (
     <>
     <Table columns="0.6fr 1.8fr 2.2fr 1fr 1fr 1fr">
