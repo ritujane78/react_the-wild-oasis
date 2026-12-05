@@ -3,12 +3,15 @@ import CabinRow from "./CabinRow";
 import useCabins from "./useCabins";
 import Table from "../../ui/Table";
 import { useSearchParams } from 'react-router-dom';
+import Empty from '../../ui/Empty';
 
 function CabinTable() {
   const {isPending, cabins} = useCabins();
   const [searchParams] = useSearchParams();
 
+  
   if(isPending) return <Spinner />
+  if(cabins.length === 0) return <Empty resourceName = "cabins" />
 
   const filterValue = searchParams.get('discount') || 'all';
 
@@ -17,7 +20,7 @@ function CabinTable() {
   if(filterValue === 'no-discount') filteredCabins = cabins.filter(cabin => cabin.discount === 0);
   if(filterValue === 'with-discount') filteredCabins = cabins.filter(cabin => cabin.discount > 0);
 
-  const sortBy = searchParams.get("sortBy") || "startFate-asc"
+  const sortBy = searchParams.get("sortBy") || "startDate-asc"
   const [field, direction] = sortBy.split("-");
   const modifier = direction === "asc"? 1 : -1;
   filteredCabins = filteredCabins.sort((a,b) => (modifier) * (a[field] - b[field]));
