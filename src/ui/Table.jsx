@@ -90,7 +90,11 @@ function Body({data, render}) {
   );
 }
 
-function Footer({children}){}
+function Footer({children}){
+  return <StyledFooter>
+    {children}
+  </StyledFooter>
+}
 
 Table.Header = Header;
 Table.Row = Row;
