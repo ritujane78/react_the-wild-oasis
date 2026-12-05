@@ -8,7 +8,7 @@ import Spinner from "../../ui/Spinner";
 function BookingTable() {
   const { isPending, bookings } = useBookings();
   if(isPending) return <Spinner />
-  if(bookings.length === 0) return <Empty resourceName = "bookings" />
+  if(bookings?.length === 0) return <Empty resourceName = "bookings" />
 
   return (
     <Menus>
