@@ -12,6 +12,7 @@ import { useMoveBack } from "../../hooks/useMoveBack";
 import useBooking from "./useBooking";
 import Spinner from "../../ui/Spinner";
 import { useNavigate } from "react-router-dom";
+import { useCheckout } from "../check-in-out/useCheckout";
 
 const HeadingGroup = styled.div`
   display: flex;
@@ -20,20 +21,20 @@ const HeadingGroup = styled.div`
 `;
 
 function BookingDetail() {
-  const {isPending, booking} = useBooking();
-  const navigate = useNavigate()
+  const { isPending, booking } = useBooking();
+  const {checkout, isCheckingOut} = useCheckout();
+  const navigate = useNavigate();
   const moveBack = useMoveBack();
-  
-  if(isPending) return <Spinner />
 
-  const {status, id: bookingId } = booking ;
+  if (isPending) return <Spinner />;
+
+  const { status, id: bookingId } = booking;
 
   const statusToTagName = {
     unconfirmed: "blue",
     "checked-in": "green",
     "checked-out": "silver",
   };
-
 
   return (
     <>
@@ -48,9 +49,16 @@ function BookingDetail() {
       <BookingDataBox booking={booking} />
 
       <ButtonGroup>
-        {status === "unconfirmed" && <Button onClick={ () => navigate(`/checkin/${bookingId}`)}>
-                    Check In
-                  </Button> }
+        {status === "unconfirmed" && (
+          <Button onClick={() => navigate(`/checkin/${bookingId}`)}>
+            Check In
+          </Button>
+        )}
+        {status === "checked-in" && (
+          <Button onClick={() => checkout(bookingId)} disabled={isCheckingOut}>
+            Check Out
+          </Button>
+        )}
         <Button variation="secondary" onClick={moveBack}>
           Back
         </Button>
