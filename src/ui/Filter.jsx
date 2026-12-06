@@ -39,6 +39,7 @@ function Filter({fieldValue, options}) {
   const currentFilter = searchParams.get(fieldValue) || options.at('0').value;
   function handleClick(value){
     searchParams.set(fieldValue, value);
+    if(searchParams.get('page'))searchParams.set("page", 1)
     setSearchParams(searchParams)
   }
 
