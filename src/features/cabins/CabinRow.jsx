@@ -87,7 +87,7 @@ function CabinRow({ cabin }) {
                 </Menus.Button>
                 <Modal.Open opens={`cabin-form-${cabinId}`}>
                   <Menus.Button icon={<HiPencil />}>Edit</Menus.Button>
-                </Modal.Open>
+                </Modal.Open> 
                 <Modal.Open opens={`delete-cabin-${cabinId}`}>
                   <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
                 </Modal.Open>
