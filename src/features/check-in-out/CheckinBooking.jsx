@@ -8,6 +8,12 @@ import Button from "../../ui/Button";
 import ButtonText from "../../ui/ButtonText";
 
 import { useMoveBack } from "../../hooks/useMoveBack";
+import useBooking from "../bookings/useBooking";
+import Spinner from "../../ui/Spinner";
+import Checkbox from "../../ui/Checkbox";
+import { useEffect, useState } from "react";
+import { formatCurrency } from "../../utils/helpers";
+import { useCheckin } from "./useCheckin";
 
 const Box = styled.div`
   /* Box */
@@ -18,10 +24,19 @@ const Box = styled.div`
 `;
 
 function CheckinBooking() {
+  const [confirmedPaid, setConfirmedPaid] = useState(false);
+
   const moveBack = useMoveBack();
 
-  const booking = {};
+  const {checkin, isCheckingIn} = useCheckin();
+  
+  // const booking = {};
+  const { isPending, booking } = useBooking();
+  useEffect(() => setConfirmedPaid(booking?.isPaid?? false)  , [booking])
 
+  if(isPending) return <Spinner />
+
+  
   const {
     id: bookingId,
     guests,
@@ -31,7 +46,10 @@ function CheckinBooking() {
     numNights,
   } = booking;
 
-  function handleCheckin() {}
+  function handleCheckin() {
+    if(!confirmedPaid) return;
+    checkin(bookingId);
+  }
 
   return (
     <>
@@ -41,9 +59,19 @@ function CheckinBooking() {
       </Row>
 
       <BookingDataBox booking={booking} />
+      <Box>
+      <Checkbox 
+        checked={confirmedPaid}
+        onChange={() => setConfirmedPaid(true)}
+        disabled = {confirmedPaid}
+        id="confirm"
+      > 
+      I confirm that {guests.fullName} has paid the total amount of {formatCurrency(totalPrice)}
+      </Checkbox>
+      </Box>
 
       <ButtonGroup>
-        <Button onClick={handleCheckin}>Check in booking #{bookingId}</Button>
+        <Button disabled={!confirmedPaid || isCheckingIn} onClick={handleCheckin}>Check in booking #{bookingId}</Button>
         <Button variation="secondary" onClick={moveBack}>
           Back
         </Button>
