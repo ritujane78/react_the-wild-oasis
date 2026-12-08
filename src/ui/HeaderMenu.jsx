@@ -3,6 +3,7 @@ import ButtonIcon from "./ButtonIcon";
 import Logout from "../features/authentication/Logout";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
+import DarkModeToggle from "./DarkModeToggle";
 
 function HeaderMenu() {
   const navigate = useNavigate();
@@ -16,6 +17,9 @@ function HeaderMenu() {
         <ButtonIcon>
           <HiOutlineUser onClick={() => navigate("/account")} />
         </ButtonIcon>
+      </li>
+      <li>
+        <DarkModeToggle />
       </li>
       <li>
         <Logout />
