@@ -67,12 +67,14 @@ const StyledButton = styled.button`
 const MenuContext = createContext();
 
 function Menus({ children }) {
-  const [ openId, setOpenId ] = useState("");
+  const [openId, setOpenId] = useState("");
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const close = () => setOpenId("");
   const open = setOpenId;
   return (
-    <MenuContext.Provider value={{ openId, open, close, position, setPosition }}>
+    <MenuContext.Provider
+      value={{ openId, open, close, position, setPosition }}
+    >
       {children}
     </MenuContext.Provider>
   );
@@ -80,11 +82,12 @@ function Menus({ children }) {
 function Toggle({ id }) {
   const { openId, open, close, setPosition } = useContext(MenuContext);
   const handleClick = (e) => {
+    e.stopPropagation();
     const rect = e.target.closest("button").getBoundingClientRect();
     setPosition({
       x: window.innerWidth - rect.width - rect.x,
       y: rect.y + rect.height + 4,
-    })
+    });
     if (openId === "" || openId !== id) {
       open(id);
     } else {
@@ -99,10 +102,16 @@ function Toggle({ id }) {
 }
 
 function List({ id, children }) {
-  const { openId, position, close: callback } = useContext(MenuContext);
-  const ref = useOutsideClick({ callback });
+  const { openId, position, close } = useContext(MenuContext);
+  const ref = useOutsideClick(close, false);
   if (openId !== id) return null;
-  return createPortal(<StyledList ref={ref} position={position}> {children} </StyledList>, document.body);
+  return createPortal(
+    <StyledList ref={ref} position={position}>
+      {" "}
+      {children}{" "}
+    </StyledList>,
+    document.body,
+  );
 }
 
 function Button({ children, icon, onClick }) {
@@ -112,8 +121,11 @@ function Button({ children, icon, onClick }) {
     close();
   };
   return (
-    <li >
-      <StyledButton onClick ={handleClick}> {icon} <span>{children}</span></StyledButton>
+    <li>
+      <StyledButton onClick={handleClick}>
+        {" "}
+        {icon} <span>{children}</span>
+      </StyledButton>
     </li>
   );
 }
