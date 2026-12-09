@@ -5,6 +5,7 @@ import { useRecentStays } from "./useRecentStays";
 import useCabins from "../cabins/useCabins";
 import Stats from "./Stats";
 import SalesChart from "./SalesChart";
+import DurationChart from "./DurationChart";
 
 const StyledDashboardLayout = styled.div`
   display: grid;
@@ -15,7 +16,7 @@ const StyledDashboardLayout = styled.div`
 function DashboardLayout() {
   const {isPending: loading1, bookings} = useRecentBookings();
   const {isPending: loading2, stays, confirmedStays, numDays} = useRecentStays();
-  const {cabins, isPending: loading3, error} = useCabins();
+  const {cabins, isPending: loading3} = useCabins();
   
 
 
@@ -30,8 +31,8 @@ function DashboardLayout() {
         cabinCount={cabins?.length}
       />
       <div>Today's activities</div>
+      <DurationChart confirmedStays={confirmedStays}/>
       <SalesChart bookings={bookings} numDays={numDays}/>
-      <div>Chart Sales</div>
       
     </StyledDashboardLayout>
   )
