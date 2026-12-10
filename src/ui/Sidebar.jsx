@@ -1,7 +1,6 @@
 import styled from "styled-components"
 import Logo from './Logo'
 import MainNav from './MainNav'
-import Uploader from "../data/Uploader";
 
 function Sidebar() {
     const StyledAside = styled.aside`
@@ -17,8 +16,6 @@ function Sidebar() {
     <StyledAside>
       <Logo />
       <MainNav />
-
-      <Uploader />
     </StyledAside>
   )
 }

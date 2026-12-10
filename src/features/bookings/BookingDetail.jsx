@@ -16,6 +16,7 @@ import { useCheckout } from "../check-in-out/useCheckout";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import Modal from "../../ui/Modal";
 import useDeleteBooking from "./useDeleteBooking";
+import Empty from "../../ui/Empty";
 
 const HeadingGroup = styled.div`
   display: flex;
@@ -30,16 +31,17 @@ function BookingDetail() {
   const navigate = useNavigate();
   const moveBack = useMoveBack();
 
-  if (isPending) return <Spinner />;
-
+  
   const { status, id: bookingId } = booking;
-
+  
   const statusToTagName = {
     unconfirmed: "blue",
     "checked-in": "green",
     "checked-out": "silver",
   };
-
+  
+  if (isPending) return <Spinner />;
+  if(!booking) return <Empty resourceName="booking" />
   return (
     <>
       <Row type="horizontal">
